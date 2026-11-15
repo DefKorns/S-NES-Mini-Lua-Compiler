@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using Avalonia.Threading;
 using Serilog;
 using SNESMiniLuaCompiler.Views;
 
@@ -40,7 +41,7 @@ namespace SNESMiniLuaCompiler.Helpers
             if (showUser)
             {
                 string msg = userMessage ?? "An error occurred.";
-                MessageBox.ShowError($"{msg}\n\nDetails: {ex.Message}", "Error");
+                Dispatcher.UIThread.Post(() => _ = MessageBox.ShowError($"{msg}\n\nDetails: {ex.Message}", "Error"));
             }
         }
 
