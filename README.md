@@ -36,7 +36,9 @@ the app works with the files of your firmware version. Importing again replaces 
   (X11 or Wayland through XWayland). The Avalonia UI needs `libfontconfig1`, `libx11-6`, `libice6`, `libsm6`,
   `libxext6`, `libxcursor1`, `libxrandr2`, `libxi6`, `libgl1` and `libicu` (on Ubuntu 22.04: `libicu70`).
   Download the `snes-mini-lua-compiler-linux-x64` artifact from the CI run, then `chmod +x SNESMiniLuaCompiler`.
-- macOS is not supported (nobody has tested it, and LuaJIT 2.0 has no ARM64 support).
+- **macOS (x86-64)**: experimental. Tested only on macOS 13 in a virtual machine. LuaJIT 2.0 has no ARM64 support, so
+  on Apple Silicon the x86-64 build needs Rosetta 2. The app is not signed: remove the quarantine flag with
+  `xattr -cr` on first run.
 
 The app extracts LuaJIT 2.0 (the version the consoles use, bytecode version 1) and the decompiler to the
 `lib` folder next to it on first run.
@@ -50,6 +52,9 @@ The app extracts LuaJIT 2.0 (the version the consoles use, bytecode version 1) a
   [Linux port](https://github.com/DefKorns/luajit-decompiler-v2/tree/linux-support) (CMake, static), copied to
   `Lib/decompiler-linux`. Then `dotnet publish -c Release -r linux-x64 -p:TargetOs=linux`. The `build-linux` job of
   the CI does all of it (see `.github/workflows/build.yml`).
+- macOS: `scripts/build-luajit-macos.sh` writes `Lib/luajit-macos`. The decompiler is the same port, built with
+  `clang++ -std=c++20 -O2 -funsigned-char -pthread` and copied to `Lib/decompiler-macos`. Then
+  `dotnet publish -c Release -r osx-x64 -p:TargetOs=macos -p:PublishAot=false`.
 
 ### **Development**
 - Code follows the [.NET coding conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions);
