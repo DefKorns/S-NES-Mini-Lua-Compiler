@@ -72,7 +72,7 @@ namespace SNESMiniLuaCompiler.Helpers
             {
                 using Process? process = Process.Start(new ProcessStartInfo
                 {
-                    FileName = OperatingSystem.IsWindows() ? "explorer.exe" : "xdg-open",
+                    FileName = OperatingSystem.IsWindows() ? "explorer.exe" : OperatingSystem.IsMacOS() ? "open" : "xdg-open",
                     Arguments = $"\"{path}\"",
                     UseShellExecute = false
                 });

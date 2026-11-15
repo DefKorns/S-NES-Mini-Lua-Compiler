@@ -5,12 +5,30 @@ Based on the work from [frostyfire03530](https://github.com/frostyfire03530).
 This app decompiles and recompiles the Lua files (LuaJIT bytecode) of the SNES Mini, NES Mini and Famicom Mini, for theme creation.
 
 ### **How to use it**
-- Click the icon of your console: the app decodes its Lua files; use **Open folder** to reach the `decoded` folder
+- Click the icon of your console. The first time, the app asks for the console's **original Lua files** (see below);
+  after that it decodes them, and **Open folder** takes you to the `decoded` folder
 - Edit the files you need with your favourite Lua/text editor
 - Choose `Encode`: only the files you changed are encoded, and **Open folder** takes you to the output folder
 - Copy the re-encoded files to your theme
 
 Enjoy
+
+### **The original files of your console**
+The app does not include the console's Lua files (they are Nintendo's, not part of the open source it publishes).
+You import them once per console, from your own console or backup. Only the Lua files are read, never the images,
+fonts or sounds:
+- **From my console**: over SSH (hakchi); the console connected by USB (`169.254.13.37`) or on the network. It
+  needs the `ssh` client (on Windows: Settings > Apps > Optional features > OpenSSH Client). The app reads the
+  untouched original (`/var/squashfs/...`), not a theme you installed.
+- **From a firmware file**: a squashfs image (`.hsqs`) or a `.tar` / `.tar.gz` of the firmware.
+- **From a folder**: the console's UI folder (the one that has `resources/scripts` inside), or any folder above it.
+
+A firmware file or a folder can hold several consoles (for example a "base UI" folder with `nes`, `hvc`, `snesusa`...
+side by side): the app keeps every console it finds, so it does not ask again for the others. A console is only
+accepted if its files look like that console (a NES is not imported as a SNES).
+
+They are kept in `%AppData%\SNESMiniLuaCompiler\Originals` (Linux: `~/.config/SNESMiniLuaCompiler/Originals`), so
+the app works with the files of your firmware version. Importing again replaces them.
 
 ### **Requirements**
 - **Windows**: nothing to install.
@@ -18,7 +36,9 @@ Enjoy
   (X11 or Wayland through XWayland). The Avalonia UI needs `libfontconfig1`, `libx11-6`, `libice6`, `libsm6`,
   `libxext6`, `libxcursor1`, `libxrandr2`, `libxi6`, `libgl1` and `libicu` (on Ubuntu 22.04: `libicu70`).
   Download the `snes-mini-lua-compiler-linux-x64` artifact from the CI run, then `chmod +x SNESMiniLuaCompiler`.
-- macOS is not supported (nobody has tested it, and LuaJIT 2.0 has no ARM64 support).
+- **macOS (x86-64)**: experimental. Tested only on macOS 13 in a virtual machine. LuaJIT 2.0 has no ARM64 support, so
+  on Apple Silicon the x86-64 build needs Rosetta 2. The app is not signed: remove the quarantine flag with
+  `xattr -cr` on first run.
 
 The app extracts LuaJIT 2.0 (the version the consoles use, bytecode version 1) and the decompiler to the
 `lib` folder next to it on first run.
@@ -32,6 +52,9 @@ The app extracts LuaJIT 2.0 (the version the consoles use, bytecode version 1) a
   [Linux port](https://github.com/DefKorns/luajit-decompiler-v2/tree/linux-support) (CMake, static), copied to
   `Lib/decompiler-linux`. Then `dotnet publish -c Release -r linux-x64 -p:TargetOs=linux`. The `build-linux` job of
   the CI does all of it (see `.github/workflows/build.yml`).
+- macOS: `scripts/build-luajit-macos.sh` writes `Lib/luajit-macos`. The decompiler is the same port, built with
+  `clang++ -std=c++20 -O2 -funsigned-char -pthread` and copied to `Lib/decompiler-macos`. Then
+  `dotnet publish -c Release -r osx-x64 -p:TargetOs=macos -p:PublishAot=false`.
 
 ### **Development**
 - Code follows the [.NET coding conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions);
